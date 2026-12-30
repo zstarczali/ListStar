@@ -1,0 +1,233 @@
+# Builds the ListStar installers for every platform.
+# Runs ONLY when started by hand: GitHub → Actions → "Build installers" → Run workflow
+# (or: gh workflow run build.yml --ref <branch>). There is no push / PR trigger.
+#
+# Installers (unsigned, except Android):
+#   Windows x64    NSIS .exe
+#   Windows ARM64  NSIS .exe (cross-compiled on x64)
+#   macOS ARM64    .dmg (Apple Silicon)
+#   macOS x64      .dmg (Intel, cross-compiled on the ARM runner)
+#   Linux x64      .deb, .rpm, .AppImage
+#   Android        .apk (ARM64 + ARMv7), signed with the key in the ANDROID_KEYSTORE_BASE64 and
+#                  ANDROID_KEYSTORE_PASSWORD Actions secrets (key alias: liststar). Without them
+#                  it is a "_test.apk" with a throw-away key: good for a try, but the next
+#                  build cannot be installed over it.
+#   iOS            .ipa (ARM64), unsigned: sign it with your own Apple ID (Sideloadly, AltStore)
+#                  or with a developer certificate.
+name: Build installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+          - name: Windows ARM64
+            os: windows-latest
+            target: aarch64-pc-windows-msvc
+            bundles: nsis
+          - name: macOS ARM64
+            os: macos-latest
+            target: aarch64-apple-darwin
+            bundles: dmg
+          - name: macOS x64
+            os: macos-latest
+            target: x86_64-apple-darwin
+            bundles: dmg
+          - name: Linux x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ${{ matrix.target }}
+
+      - name: Install Tauri CLI
+        run: npm ci
+
+      - name: Build
+        run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: ListStar-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/${{ matrix.target }}/release/bundle/nsis/*.exe
+            src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+            src-tauri/target/${{ matrix.target }}/release/bundle/deb/*.deb
+            src-tauri/target/${{ matrix.target }}/release/bundle/rpm/*.rpm
+            src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
+
+      - name: Upload installation guide
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ListStar-installation-guide
+          if-no-files-found: error
+          path: |
+            readme.txt
+            whatsnew.txt
+            LICENSE
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: android
+
+      - name: Install Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Install Tauri CLI
+        run: npm ci
+
+      - name: Prepare signing key
+        run: |
+          umask 077
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::warning::No signing secrets: the APK is a test build with a throw-away key."
+            echo "SUFFIX=_test" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/liststar.jks"
+          # a backslash is an escape character in .properties files
+          ESCAPED="${PASSWORD//\\/\\\\}"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=liststar\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/liststar.jks" "$ESCAPED" "$ESCAPED" > src-tauri/gen/android/keystore.properties
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
+      - name: Build
+        run: npm run android:apk -- --ci
+
+      - name: Name and verify the APK
+        run: |
+          VERSION="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          APK="ListStar_${VERSION}_android${SUFFIX}.apk"
+          cp src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk "$APK"
+          CERTS="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK")"
+          echo "$CERTS"
+          [ -n "$SUFFIX" ] || grep -q "CN=ListStar" <<< "$CERTS"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/liststar.jks" src-tauri/gen/android/keystore.properties
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ListStar-android
+          if-no-files-found: error
+          path: ListStar_*_android*.apk
+
+  ios:
+    name: iOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: ios
+
+      - name: Install Tauri CLI
+        run: npm ci
+
+      # the Xcode project is generated here (it needs a Mac), with our icons
+      - name: Create the Xcode project
+        run: |
+          npx tauri ios init --ci
+          npx tauri icon assets/icon.svg
+          git checkout -- src-tauri/icons
+
+      - name: Build
+        run: npx tauri ios build --no-sign --ci
+
+      - name: Name the IPA
+        run: |
+          VERSION="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          IPA="$(find src-tauri/gen/apple/build -name '*.ipa' | head -1)"
+          test -n "$IPA"
+          cp "$IPA" "ListStar_${VERSION}_ios_unsigned.ipa"
+          unzip -l "ListStar_${VERSION}_ios_unsigned.ipa" | head -20
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ListStar-ios
+          if-no-files-found: error
+          path: ListStar_*_ios_unsigned.ipa

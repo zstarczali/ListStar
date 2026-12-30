@@ -1,0 +1,18 @@
+ListStar - What's new
+=====================
+
+0.1.0
+-----
+- First version: to-do lists in folders, stored as plain Markdown files.
+  Tasks have subtasks, notes, a due date, a reminder, a repeat rule and
+  an importance; a list can be divided into sections and put in order
+  by dragging.
+- Type "Milk tomorrow 17:30 !" and the date, the reminder and the star
+  are set. A pasted list becomes one task per line.
+- Views over every list: Today, Planned, Important, Places, All open.
+- Two-way sync with OneDrive (own App ID), Dropbox, WebDAV or any synced
+  folder. A list changed on two devices is merged task by task.
+- Android and iOS: notifications at the time of a reminder, for the
+  tasks due that day, and on arriving at the place of a list: in the
+  shop the phone tells what to buy.
+- GitStar themes, Hungarian / English UI, self-update on desktops.

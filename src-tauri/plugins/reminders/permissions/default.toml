@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Everything the ListStar UI uses for reminders."
+permissions = ["allow-apply", "allow-status", "allow-request", "allow-position", "allow-take-opened", "allow-open-settings"]

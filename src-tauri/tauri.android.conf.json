@@ -1,0 +1,11 @@
+{
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "ListStar",
+        "backgroundColor": "#1e2128"
+      }
+    ]
+  }
+}
