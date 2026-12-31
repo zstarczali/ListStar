@@ -20,12 +20,6 @@ version is installed over the old one; a file named "_test.apk" has a
 throw-away key, so remove it before installing another build.
 Place alerts need Google Play services.
 
-iOS 15 or later
----------------
-The .ipa is not signed. iOS runs only signed apps, so sign it with your
-own Apple ID (Sideloadly or AltStore; a free account has to repeat it
-every 7 days) or with an Apple Developer certificate.
-
 Alerts in the shop
 ------------------
 1. Open the shopping list and tap the pin.

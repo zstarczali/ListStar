@@ -12,7 +12,7 @@ ListStar - What's new
 - Views over every list: Today, Planned, Important, Places, All open.
 - Two-way sync with OneDrive (own App ID), Dropbox, WebDAV or any synced
   folder. A list changed on two devices is merged task by task.
-- Android and iOS: notifications at the time of a reminder, for the
+- Android: notifications at the time of a reminder, for the
   tasks due that day, and on arriving at the place of a list: in the
   shop the phone tells what to buy.
 - GitStar themes, Hungarian / English UI, self-update on desktops.

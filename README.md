@@ -96,7 +96,7 @@ The `.ipa` is unsigned. For TestFlight or the App Store set `bundle > iOS > deve
 
 ### GitHub Actions
 
-**Actions → Build installers → Run workflow** builds Windows, macOS, Linux, Android and iOS. The Android signing secrets are **ANDROID_KEYSTORE_BASE64** and **ANDROID_KEYSTORE_PASSWORD** (key alias `liststar`); without them a `_test.apk` is made. **Actions → Publish** uploads the files over FTPS (**FTP_PASSWORD** secret).
+**Actions → Build installers → Run workflow** builds Windows, macOS, Linux and Android (iOS is switched off for now). The Android signing secrets are **ANDROID_KEYSTORE_BASE64** and **ANDROID_KEYSTORE_PASSWORD** (key alias `liststar`); without them a `_test.apk` is made. **Actions → Publish** uploads the files over FTPS (**FTP_PASSWORD** secret).
 
 ## Sync setup
 

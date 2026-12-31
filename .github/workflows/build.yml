@@ -12,8 +12,7 @@
 #                  ANDROID_KEYSTORE_PASSWORD Actions secrets (key alias: liststar). Without them
 #                  it is a "_test.apk" with a throw-away key: good for a try, but the next
 #                  build cannot be installed over it.
-#   iOS            .ipa (ARM64), unsigned: sign it with your own Apple ID (Sideloadly, AltStore)
-#                  or with a developer certificate.
+# iOS is not built for now; on a Mac: npm run ios:ipa (see README.md).
 name: Build installers
 
 on:
@@ -183,51 +182,3 @@ jobs:
           name: ListStar-android
           if-no-files-found: error
           path: ListStar_*_android*.apk
-
-  ios:
-    name: iOS
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
-          key: ios
-
-      - name: Install Tauri CLI
-        run: npm ci
-
-      # the Xcode project is generated here (it needs a Mac), with our icons
-      - name: Create the Xcode project
-        run: |
-          npx tauri ios init --ci
-          npx tauri icon assets/icon.svg
-          git checkout -- src-tauri/icons
-
-      - name: Build
-        run: npx tauri ios build --no-sign --ci
-
-      - name: Name the IPA
-        run: |
-          VERSION="$(node -p "require('./src-tauri/tauri.conf.json').version")"
-          IPA="$(find src-tauri/gen/apple/build -name '*.ipa' | head -1)"
-          test -n "$IPA"
-          cp "$IPA" "ListStar_${VERSION}_ios_unsigned.ipa"
-          unzip -l "ListStar_${VERSION}_ios_unsigned.ipa" | head -20
-
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: ListStar-ios
-          if-no-files-found: error
-          path: ListStar_*_ios_unsigned.ipa
