@@ -3,8 +3,8 @@ ListStar - What's new
 
 0.1.1
 -----
-- ListStar has its own look: green colours in every theme but Retro, and
-  a green icon, so it is not mistaken for NoteStar.
+- ListStar has its own look: ruby red colours in every theme but Retro,
+  and a gold star on red as icon, unlike any other Star program.
 - Android: the launcher showed NoteStar's icon; it is ListStar's now,
   and fills the shape of the launcher.
 

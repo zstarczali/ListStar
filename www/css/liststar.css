@@ -86,7 +86,7 @@
 .recent-item { cursor: pointer; }
 .recent-item .ri { min-width: 0; flex: 1; }
 .recent-item .ri > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-theme="ai"] .wl-card svg.i { filter: drop-shadow(0 0 6px rgba(13, 144, 125, .7)); }
+[data-theme="ai"] .wl-card svg.i { filter: drop-shadow(0 0 6px rgba(234, 62, 87, .7)); }
 [data-theme="modern"] .wl-card, [data-theme="modern-dark"] .wl-card { border-radius: 16px; backdrop-filter: blur(18px); }
 [data-theme="retro"] .wl-card { border: 2px solid var(--border); box-shadow: 4px 4px 0 rgba(10, 6, 30, .9); }
 [data-theme="retro"] .wl-card svg.i { color: #ffe066; }
@@ -228,8 +228,8 @@
 [data-v="here"] svg.i { color: var(--danger); }
 .wl-card kbd { margin-top: auto; }
 [data-theme="ai"] .v-main { background: transparent; }
-[data-theme="ai"] .add-bar, [data-theme="ai"] .detail.on { background: rgba(5, 16, 14, .8); }
-[data-theme="modern"] .task:hover, [data-theme="modern-dark"] .task:hover { box-shadow: 0 1px 6px rgba(10, 35, 28, .08); }
+[data-theme="ai"] .add-bar, [data-theme="ai"] .detail.on { background: rgba(26, 9, 12, .8); }
+[data-theme="modern"] .task:hover, [data-theme="modern-dark"] .task:hover { box-shadow: 0 1px 6px rgba(57, 18, 25, .08); }
 [data-theme="retro"] .check svg.i { shape-rendering: auto; }
 @media (max-width: 1050px) { html:not(.mobile) .detail.on { width: 290px; } }
 [data-theme="retro"] .trow.sel, [data-theme="retro"] .trow.sel * { color: #1a1440; }
