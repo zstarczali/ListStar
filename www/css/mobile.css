@@ -101,9 +101,9 @@ html.mobile .wl-card kbd { display: none; }
   html.mobile .task:active:not(.sel), html.mobile .nav-item:active:not(.active) { background: var(--bg-hover); }
 }
 /* the glass themes have see-through panels: a sheet over the list needs a solid one */
-[data-theme="modern"] { --bg-solid: #f7f6fd; }
-[data-theme="modern-dark"] { --bg-solid: #17172b; }
-[data-theme="ai"] { --bg-solid: #0c0719; }
+[data-theme="modern"] { --bg-solid: #ecfaf6; }
+[data-theme="modern-dark"] { --bg-solid: #0f1b17; }
+[data-theme="ai"] { --bg-solid: #040c0a; }
 
 /* iPhone / iPad: clear of the notch and the home bar (Android does it in MainActivity) */
 html.ios #app { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }

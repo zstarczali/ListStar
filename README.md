@@ -33,7 +33,7 @@
 
 ListStar keeps to-do lists in folders, in sync between your computers and your phone through **OneDrive, Dropbox, WebDAV or any synced folder**. On Android and iOS it also **tells you what to buy when you arrive at the shop**. **Tauri 2 and Rust**, a sibling of [NoteStar](https://github.com/zstarczali/NoteStar), [GitStar](https://github.com/zstarczali/GitStar), [FileStar](https://github.com/zstarczali/FtpStar) and [DiffStar](https://github.com/zstarczali/DiffStar), with the same themes, dialogs and sync.
 
-Current version **0.1.0**. See [What's new](whatsnew.txt).
+Current version **0.1.1**. See [What's new](whatsnew.txt).
 
 ## Features
 

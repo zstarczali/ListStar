@@ -1,6 +1,13 @@
 ListStar - What's new
 =====================
 
+0.1.1
+-----
+- ListStar has its own look: green colours in every theme but Retro, and
+  a green icon, so it is not mistaken for NoteStar.
+- Android: the launcher showed NoteStar's icon; it is ListStar's now,
+  and fills the shape of the launcher.
+
 0.1.0
 -----
 - First version: to-do lists in folders, stored as plain Markdown files.

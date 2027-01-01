@@ -1,6 +1,6 @@
 [package]
 name = "liststar"
-version = "0.1.0"
+version = "0.1.1"
 description = "ListStar - to-do lists in folders, kept in sync with OneDrive, Dropbox, WebDAV or any synced folder"
 edition = "2021"
 license = "MIT"
